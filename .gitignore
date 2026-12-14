@@ -1,0 +1,20 @@
+# Arduino / ESP32 build outputs
+build/
+build-*/
+*.bin
+*.elf
+*.map
+*.partitions.bin
+*.bootloader.bin
+
+# Local test sketches & raw photos
+test/
+*.jpg
+*.jpeg
+*.png
+!docs/*.png
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

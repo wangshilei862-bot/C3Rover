@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1350" viewBox="0 0 2000 1350">
+<style>
+text{font-family:"Microsoft YaHei","Segoe UI",sans-serif;fill:#111827}
+.box{fill:#ffffff;stroke:#334155;stroke-width:3;rx:16}
+.charge{fill:#fff7ed;stroke:#c2410c;stroke-width:3;rx:16}
+.driver{fill:#fff1f2;stroke:#be123c;stroke-width:3;rx:16}
+.mcu{fill:#eff6ff;stroke:#1d4ed8;stroke-width:3;rx:16}
+.motor{fill:#f8fafc;stroke:#475569;stroke-width:3;rx:16}
+.oled{fill:#ecfeff;stroke:#0e7490;stroke-width:3;rx:16}
+.pin{font-size:22px;font-weight:700}
+.tx{font-size:26px}.sm{font-size:20px;fill:#475569}
+.red{stroke:#dc2626;stroke-width:7;fill:none}.black{stroke:#111827;stroke-width:7;fill:none}
+.green{stroke:#16a34a;stroke-width:6;fill:none}.yellow{stroke:#f59e0b;stroke-width:6;fill:none}
+.orange{stroke:#ea580c;stroke-width:6;fill:none}.blue{stroke:#2563eb;stroke-width:7;fill:none}
+.purple{stroke:#7c3aed;stroke-width:6;fill:none}.teal{stroke:#0d9488;stroke-width:6;fill:none}
+.dot{fill:#ffffff;stroke:#111827;stroke-width:3}.r{fill:#fee2e2;stroke:#dc2626;stroke-width:2;rx:10}
+.g{fill:#dcfce7;stroke:#16a34a;stroke-width:2;rx:10}.b{fill:#e5e7eb;stroke:#111827;stroke-width:2;rx:10}
+</style>
+<rect width="2000" height="1350" fill="#f1f5f9"/>
+<text x="70" y="64" font-size="52" font-weight="700">18650 + ESP32-C3 + 红色双路H桥 接线图</text>
+<text x="70" y="102" class="sm">相同颜色标签接在一起；红色板四路输入 INT1~INT4；ESP32 按板上编号找脚</text>
+
+<!-- power chain -->
+<rect x="60" y="130" width="250" height="190" class="box"/>
+<rect x="82" y="166" width="56" height="128" rx="28" fill="#2563eb" stroke="#1d4ed8" stroke-width="3"/>
+<rect x="100" y="148" width="20" height="18" rx="4" fill="#94a3b8"/>
+<text x="155" y="198" class="tx" font-weight="700">18650</text>
+<text x="155" y="238" class="tx">3.7V</text>
+<text x="155" y="278" class="sm">带保护板</text>
+<circle cx="310" cy="190" r="9" class="dot"/><text x="272" y="176" class="pin">+</text>
+<circle cx="310" cy="285" r="9" class="dot"/><text x="272" y="310" class="pin">−</text>
+<rect x="390" y="115" width="300" height="230" class="charge"/>
+<text x="460" y="162" class="tx">TP4056</text><text x="432" y="198" class="sm">充电 / 保护板</text>
+<text x="405" y="250" class="pin">B+</text><text x="405" y="290" class="pin">B−</text>
+<text x="575" y="250" class="pin">OUT+</text><text x="575" y="290" class="pin">OUT−</text>
+<circle cx="385" cy="240" r="9" class="dot"/><circle cx="385" cy="280" r="9" class="dot"/>
+<circle cx="695" cy="240" r="9" class="dot"/><circle cx="695" cy="280" r="9" class="dot"/>
+<line x1="310" y1="190" x2="385" y2="240" class="red"/><text x="320" y="205" class="sm">电池+</text>
+<line x1="310" y1="285" x2="385" y2="280" class="black"/><text x="320" y="305" class="sm">电池−</text>
+<rect x="750" y="175" width="80" height="70" class="box"/><text x="765" y="220" class="pin">保险</text>
+<rect x="860" y="175" width="120" height="70" class="box"/><text x="892" y="220" class="pin">开关</text>
+<rect x="1020" y="135" width="230" height="160" class="box"/><text x="1065" y="185" class="tx">5V/3A</text><text x="1084" y="225" class="tx">升压</text>
+<line x1="695" y1="240" x2="750" y2="210" class="red"/><line x1="830" y1="210" x2="860" y2="210" class="red"/><line x1="980" y1="210" x2="1020" y2="210" class="red"/>
+<line x1="695" y1="280" x2="995" y2="280" class="black"/><line x1="995" y1="280" x2="995" y2="260" class="black"/><line x1="995" y1="260" x2="1020" y2="260" class="black"/>
+<rect x="1270" y="160" width="82" height="42" class="r"/><text x="1288" y="190" class="pin">+5V</text>
+<rect x="1130" y="315" width="82" height="42" class="b"/><text x="1140" y="345" class="pin">GND</text>
+<line x1="1250" y1="205" x2="1270" y2="181" class="red"/><line x1="1150" y1="295" x2="1150" y2="315" class="black"/>
+<text x="760" y="385" class="sm">TP4056 仅负责充电，电机电源从 OUT+ / OUT− 取</text>
+
+<!-- ESP32 -->
+<rect x="500" y="560" width="330" height="500" class="mcu"/>
+<text x="575" y="620" class="tx" font-weight="700">ESP32-C3</text><text x="580" y="655" class="tx" font-weight="700">SuperMini</text>
+<circle cx="610" cy="560" r="9" class="dot"/><text x="585" y="540" class="pin">3V3</text><rect x="570" y="500" width="75" height="34" class="g"/><text x="580" y="526" class="pin">3V3</text>
+<circle cx="680" cy="560" r="9" class="dot"/><text x="660" y="540" class="pin">5V</text><rect x="650" y="500" width="65" height="34" class="r"/><text x="660" y="526" class="pin">+5V</text>
+<circle cx="750" cy="560" r="9" class="dot"/><text x="725" y="540" class="pin">GND</text><rect x="720" y="500" width="75" height="34" class="b"/><text x="733" y="526" class="pin">GND</text>
+<text x="520" y="715" class="pin">GPIO3</text><text x="520" y="755" class="pin">GPIO2</text><text x="520" y="795" class="pin">GPIO1</text><text x="520" y="835" class="pin">GPIO0</text>
+
+
+<circle cx="830" cy="705" r="8" class="dot"/><circle cx="830" cy="745" r="8" class="dot"/><circle cx="830" cy="785" r="8" class="dot"/><circle cx="830" cy="825" r="8" class="dot"/>
+
+<!-- red 4-input H bridge -->
+<rect x="1070" y="540" width="380" height="580" class="driver"/>
+<text x="1150" y="600" class="tx" font-weight="700">红色双路H桥</text>
+<circle cx="1120" cy="540" r="9" class="dot"/><text x="1090" y="520" class="pin">+</text><rect x="1085" y="480" width="75" height="34" class="r"/><text x="1098" y="506" class="pin">+5V</text>
+<circle cx="1200" cy="540" r="9" class="dot"/><text x="1172" y="520" class="pin">−</text><rect x="1168" y="480" width="75" height="34" class="b"/><text x="1180" y="506" class="pin">GND</text>
+
+<text x="1090" y="715" class="pin">INT1</text><text x="1090" y="755" class="pin">INT2</text><text x="1090" y="795" class="pin">INT3</text>
+<text x="1090" y="835" class="pin">INT4</text>
+<circle cx="1070" cy="705" r="8" class="dot"/><circle cx="1070" cy="745" r="8" class="dot"/><circle cx="1070" cy="785" r="8" class="dot"/><circle cx="1070" cy="825" r="8" class="dot"/>
+<text x="1355" y="715" class="pin">A1</text><text x="1355" y="755" class="pin">A2</text>
+<text x="1355" y="885" class="pin">B2</text><text x="1355" y="925" class="pin">B1</text>
+<circle cx="1450" cy="705" r="8" class="dot"/><circle cx="1450" cy="745" r="8" class="dot"/><circle cx="1450" cy="885" r="8" class="dot"/><circle cx="1450" cy="925" r="8" class="dot"/>
+<text x="1080" y="1090" class="sm">无 STBY；输入悬空建议加 10kΩ 下拉</text>
+
+<!-- control wires -->
+<line x1="830" y1="705" x2="1070" y2="705" class="yellow"/><text x="900" y="695" class="pin">GPIO3 → INT1</text>
+<line x1="830" y1="745" x2="1070" y2="745" class="orange"/><text x="900" y="735" class="pin">GPIO2 → INT2</text>
+<line x1="830" y1="785" x2="1070" y2="785" class="yellow"/><text x="900" y="775" class="pin">GPIO1 → INT3</text>
+<line x1="830" y1="825" x2="1070" y2="825" class="teal"/><text x="900" y="815" class="pin">GPIO0 → INT4</text>
+
+
+
+
+<!-- motors -->
+<rect x="1540" y="630" width="300" height="150" class="motor"/><text x="1645" y="695" class="tx" font-weight="700">左 N20</text>
+<rect x="1540" y="850" width="300" height="150" class="motor"/><text x="1645" y="915" class="tx" font-weight="700">右 N20</text>
+<line x1="1450" y1="705" x2="1540" y2="705" class="blue"/><line x1="1450" y1="745" x2="1540" y2="745" class="blue"/>
+<line x1="1450" y1="885" x2="1540" y2="885" class="blue"/><line x1="1450" y1="925" x2="1540" y2="925" class="blue"/>
+<text x="1455" y="805" class="sm">MOTO-A</text><text x="1455" y="1000" class="sm">MOTO-B</text>
+
+<!-- OLED -->
+<rect x="60" y="850" width="310" height="230" class="oled"/>
+<text x="115" y="900" class="tx" font-weight="700">0.96 OLED</text>
+<text x="80" y="950" class="pin">VCC</text><text x="80" y="990" class="pin">GND</text><text x="80" y="1030" class="pin">SDA</text><text x="80" y="1070" class="pin">SCL</text>
+
+
+<text x="70" y="1125" class="pin">OLED：VCC→3V3，GND→GND，SDA→GPIO8，SCL→GPIO9</text>
+
+<rect x="60" y="1160" width="1830" height="145" class="box"/>
+<text x="90" y="1205" class="tx" font-weight="700">重点</text>
+<text x="90" y="1245" class="pin">1. 所有 GND 必须连在一起：电池−、TP4056 OUT−、升压 GND、ESP32 GND、红色板 −。</text>
+<text x="90" y="1285" class="sm">2. 红色板：INT1→GPIO3，INT2→GPIO2，INT3→GPIO1，INT4→GPIO0；+→5V，−→GND。</text>
+<text x="1500" y="1245" class="pin">3. 使用带保护板的 18650。</text>
+<text x="1500" y="1285" class="pin">4. 建议 3.7V 2000~3500mAh。</text>
+</svg>

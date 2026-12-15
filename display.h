@@ -12,6 +12,7 @@ uint8_t sclPin = 9;
 
 uint8_t address = 0x3C;
 bool ready = false;
+bool wireStarted = false;
 uint8_t buffer[WIDTH * HEIGHT / 8];
 
 inline void clear();
@@ -30,10 +31,14 @@ inline bool probeAddress(uint8_t candidate) {
 }
 
 inline bool beginOnPins(uint8_t sda, uint8_t scl) {
-  Wire.end();
-  delay(20);
+  if (wireStarted) {
+    Wire.end();
+    delay(15);
+  }
   Wire.begin(sda, scl, 100000);
-  delay(30);
+  Wire.setTimeOut(30);
+  wireStarted = true;
+  delay(20);
   if (probeAddress(0x3C)) {
     address = 0x3C;
     sdaPin = sda;
@@ -96,6 +101,12 @@ inline void drawLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1) {
   }
 }
 
+inline void drawThickLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1) {
+  drawLine(x0, y0, x1, y1);
+  drawLine(x0, y0 + 1, x1, y1 + 1);
+  drawLine(x0 + 1, y0, x1 + 1, y1);
+}
+
 inline void fillRect(int16_t x, int16_t y, int16_t w, int16_t h) {
   for (int16_t yy = y; yy < y + h; ++yy) {
     for (int16_t xx = x; xx < x + w; ++xx) setPixel(xx, yy, true);
@@ -133,52 +144,111 @@ inline void show() {
       }
       Wire.endTransmission();
     }
+    yield();  // Let Wi-Fi / LwIP stack service packets between I2C pages
   }
 }
 
-inline void drawEyes(int8_t pupilX, int8_t pupilY) {
+inline void drawEyes(int8_t pupilX, int8_t pupilY, bool blinking) {
   const int16_t leftX = 42;
   const int16_t rightX = 86;
   const int16_t eyeY = 34;
   const int16_t eyeR = 15;
+  if (blinking) {
+    fillRect(leftX - 13, eyeY - 1, 26, 3);
+    fillRect(rightX - 13, eyeY - 1, 26, 3);
+    return;
+  }
   drawCircleOutline(leftX, eyeY, eyeR);
   drawCircleOutline(rightX, eyeY, eyeR);
   fillCircle(leftX + pupilX, eyeY + pupilY, 4);
   fillCircle(rightX + pupilX, eyeY + pupilY, 4);
 }
 
+inline void drawHappyArcEyes(int8_t offsetX, int8_t offsetY) {
+  const int16_t leftX = 42 + offsetX;
+  const int16_t rightX = 86 + offsetX;
+  const int16_t eyeY = 34 + offsetY;
+  // Cute ^_^ arc eyes
+  drawThickLine(leftX - 12, eyeY + 4, leftX, eyeY - 6);
+  drawThickLine(leftX, eyeY - 6, leftX + 12, eyeY + 4);
+  drawThickLine(rightX - 12, eyeY + 4, rightX, eyeY - 6);
+  drawThickLine(rightX, eyeY - 6, rightX + 12, eyeY + 4);
+  // Smile
+  drawLine(56 + offsetX, 52, 64 + offsetX, 55);
+  drawLine(64 + offsetX, 55, 72 + offsetX, 52);
+}
+
+inline void drawDizzyEyes() {
+  const int16_t leftX = 42;
+  const int16_t rightX = 86;
+  const int16_t eyeY = 32;
+  const int16_t s = 10;
+  // Bold X_X eyes for E-Stop / Failsafe
+  drawThickLine(leftX - s, eyeY - s, leftX + s, eyeY + s);
+  drawThickLine(leftX + s, eyeY - s, leftX - s, eyeY + s);
+  drawThickLine(rightX - s, eyeY - s, rightX + s, eyeY + s);
+  drawThickLine(rightX + s, eyeY - s, rightX - s, eyeY + s);
+  // Wavy dizzy mouth
+  drawLine(50, 53, 57, 50);
+  drawLine(57, 50, 64, 53);
+  drawLine(64, 53, 71, 50);
+  drawLine(71, 50, 78, 53);
+}
+
 inline void drawSearchIcon() {
-  drawCircleOutline(108, 17, 6);
-  drawLine(112, 21, 120, 29);
+  drawCircleOutline(108, 13, 5);
+  drawLine(112, 17, 119, 24);
 }
 
 inline void drawExploreIcon() {
-  drawCircleOutline(108, 17, 6);
-  drawLine(108, 10, 108, 24);
-  drawLine(101, 17, 115, 17);
-  drawLine(103, 12, 113, 22);
-  drawLine(113, 12, 103, 22);
+  drawCircleOutline(108, 13, 5);
+  drawLine(108, 6, 108, 20);
+  drawLine(101, 13, 115, 13);
+  drawLine(103, 8, 113, 18);
+  drawLine(113, 8, 103, 18);
 }
 
 inline void drawManualIcon() {
-  drawCircleOutline(108, 17, 6);
-  drawLine(108, 10, 108, 24);
-  drawLine(101, 17, 115, 17);
+  drawCircleOutline(108, 13, 5);
+  drawLine(108, 6, 108, 20);
+  drawLine(101, 13, 115, 13);
 }
-inline void render(uint8_t mode, bool remote, uint32_t now) {
+
+inline void drawDanceIcon(uint32_t now) {
+  const int8_t bounce = ((now / 220) % 2 == 0) ? 0 : -2;
+  drawLine(108, 8 + bounce, 108, 19 + bounce);
+  drawLine(108, 8 + bounce, 115, 6 + bounce);
+  fillCircle(105, 19 + bounce, 3);
+}
+
+inline void render(uint8_t mode,
+                   bool remote,
+                   float joyX,
+                   float joyY,
+                   bool dizzy,
+                   bool dancing,
+                   uint32_t now) {
   if (!ready) return;
   clear();
 
-  if (mode == 1 && !remote) {
-    // Sleep: only closed eyes are lit.
+  if (dizzy) {
+    drawDizzyEyes();
+  } else if (dancing) {
+    const int8_t ox = static_cast<int8_t>(4.0f * sinf(now / 160.0f));
+    const int8_t oy = static_cast<int8_t>(2.0f * cosf(now / 160.0f));
+    drawHappyArcEyes(ox, oy);
+    drawDanceIcon(now);
+  } else if (mode == 1 && !remote) {
+    // Sleep: calm closed eyes (static to avoid unnecessary I2C traffic)
     fillRect(29, 33, 26, 3);
     fillRect(73, 33, 26, 3);
   } else {
+    const bool blinking = ((now % 3600) < 150);
     int8_t pupilX = 0;
     int8_t pupilY = 0;
     if (remote) {
-      pupilX = 0;
-      pupilY = 0;
+      pupilX = static_cast<int8_t>(roundf(joyX * 7.0f));
+      pupilY = static_cast<int8_t>(roundf(-joyY * 5.0f));
     } else if (mode == 2) {
       pupilX = static_cast<int8_t>(6.0f * sinf(now / 420.0f));
       pupilY = 0;
@@ -194,8 +264,14 @@ inline void render(uint8_t mode, bool remote, uint32_t now) {
       pupilX = randomX;
       pupilY = randomY;
     }
-    drawEyes(pupilX, pupilY);
-    if (mode == 2) drawSearchIcon();
+    drawEyes(pupilX, pupilY, blinking);
+    if (mode == 3 && !remote) {
+      // Subtle happy smile during explore
+      drawLine(56, 54, 64, 57);
+      drawLine(64, 57, 72, 54);
+    }
+    if (remote) drawManualIcon();
+    else if (mode == 2) drawSearchIcon();
     else if (mode == 3) drawExploreIcon();
     else drawManualIcon();
   }
